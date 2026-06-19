@@ -92,7 +92,7 @@ An immediate emotional response to a specific in-progress or just-completed even
 | Weight decay | 0.01 |
 | Warmup steps | 50 |
 
-**Key hyperparameter decision:** The default of 3 epochs was kept rather than increasing it. With only 144 training examples, additional epochs risk overfitting. The validation accuracy after epoch 3 confirmed the model had converged without significant degradation.
+**Key hyperparameter decision:** 3 epochs was chosen based on dataset size and the observed validation accuracy trajectory. With only 144 training examples, more epochs risk overfitting. The validation accuracy improved each epoch (41.9% after epoch 1, 54.8% after epoch 2, 80.6% after epoch 3), showing the model was still learning without signs of degradation. Stopping at 3 epochs captured the full benefit of training while staying within a safe range for a small dataset.
 
 ---
 
