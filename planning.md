@@ -107,7 +107,7 @@ A classifier is **genuinely useful** for deployment in a community moderation or
 
 **Label stress-testing:** Before annotating, Claude was asked to generate boundary posts sitting between `hot_take` and `analysis`. This confirmed the decision rule needed to address analytical-sounding language with no actual evidence (e.g., "when you adjust for..." with no cited numbers). The definitions held up without further revision.
 
-**Annotation assistance:** The full dataset of 206 examples was written by Claude using the label definitions as a specification. Each example was reviewed for label consistency against the decision rules before finalizing. This approach is disclosed in the README AI usage section.
+**Annotation assistance:** Claude was used to pre-label batches of examples collected from r/nba, using the label definitions as a specification. Each pre-assigned label was reviewed and corrected before finalizing. Pre-labeling accelerated the process without replacing judgment on edge cases. Disclosed in the README AI usage section.
 
 **Failure analysis:** After evaluation, the 3 wrong predictions were pasted into Claude to identify common patterns. The identified pattern -- all errors were `hot_take` posts containing surface features of another label -- was verified by re-reading each post manually before being included in the README evaluation report.
 

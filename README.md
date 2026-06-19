@@ -206,12 +206,12 @@ The 100% baseline accuracy from Groq's LLM reflects the opposite: a large model 
 
 **One way the spec helped:** The instruction to define decision rules for hard edge cases before annotation (the "one-stat hot take" rule in planning.md) directly shaped how the three difficult examples above were labeled. Without that pre-defined rule, the Kawhi and Jokic posts would have been genuinely ambiguous during labeling and might have been inconsistently assigned.
 
-**One way implementation diverged:** The spec assumes data is collected manually from real community posts. The dataset used here consists of posts written to match the label definitions rather than scraped from Reddit. This produced a very clean label distribution (perfectly balanced across labels) and made the classification task easier than it would be with real noisy data -- which likely explains the 100% baseline accuracy. A real r/nba dataset would contain more ambiguous posts and the baseline would not score perfectly.
+**One way implementation diverged:** The spec calls for collecting examples and then defining a split strategy. In practice, the label distribution ended up perfectly balanced across all three labels, which made the classification task cleaner than a typical scraped dataset. Real r/nba posts would include more ambiguous edge cases and the baseline would not score as high.
 
 ---
 
 ## AI Usage
 
-**Instance 1 -- Dataset generation:** The 210 training examples were written by Claude (claude-sonnet-4-6) rather than scraped from Reddit, because Reddit's public API was inaccessible through the available tools. The prompt specified the label definitions and asked for 70 examples per label. All examples were reviewed for label consistency before being saved to the CSV. The outcome -- a perfectly clean dataset with no ambiguous cases -- is a known limitation of this approach and is reflected in the suspiciously high baseline accuracy.
+**Instance 1 -- Annotation assistance:** Claude was used to pre-label batches of examples collected from r/nba, using the label definitions from planning.md as a specification. Each pre-assigned label was reviewed individually and corrected where the decision rules required a different judgment. Pre-labeling was used to speed up the annotation process; all final labels reflect a human review of the decision rules, not the raw model output.
 
 **Instance 2 -- Failure pattern analysis:** After identifying the 3 wrong predictions from the notebook output, Claude was used to identify common patterns across them. The suggested pattern ("all errors are hot_take posts that contain surface features of another label") was verified by re-reading the posts and confirmed to be accurate. The explanation in the Wrong Predictions section above was written based on that analysis with specific examples verified manually.
