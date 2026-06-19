@@ -2,6 +2,8 @@
 
 A fine-tuned text classifier that evaluates discourse quality in r/nba by distinguishing between analytical posts, hot takes, and emotional reactions.
 
+**Demo video:** [https://www.loom.com/share/ee6d4faf155b464eb7460194a1846f4d](https://www.loom.com/share/ee6d4faf155b464eb7460194a1846f4d)
+
 ---
 
 ## Community Choice
