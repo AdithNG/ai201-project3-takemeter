@@ -139,6 +139,8 @@ The fine-tuned model scored lower than the baseline by 9.7 percentage points. Th
 
 ### Confusion Matrix (Fine-Tuned Model)
 
+![Confusion Matrix](confusion_matrix.png)
+
 | | Predicted: analysis | Predicted: hot_take | Predicted: reaction |
 |---|---|---|---|
 | True: analysis | 11 | 0 | 0 |
