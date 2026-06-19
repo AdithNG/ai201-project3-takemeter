@@ -1,7 +1,7 @@
 {
   "baseline_accuracy": 1.0,
-  "finetuned_accuracy": 0.9032,
-  "improvement": -0.0968,
+  "finetuned_accuracy": 0.9677,
+  "improvement": -0.0323,
   "test_set_size": 31,
   "label_map": {
     "analysis": 0,
