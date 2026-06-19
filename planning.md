@@ -105,18 +105,18 @@ A classifier is **genuinely useful** for deployment in a community moderation or
 
 ## AI Tool Plan
 
-**Label stress-testing:** Before annotating 200 examples, ask Claude to generate 10 posts that sit at the boundary between `hot_take` and `analysis` using the label definitions above. If any of those posts are genuinely unclassifiable under the current definitions, tighten the decision rule before annotation begins.
+**Label stress-testing:** Before annotating, Claude was asked to generate boundary posts sitting between `hot_take` and `analysis`. This confirmed the decision rule needed to address analytical-sounding language with no actual evidence (e.g., "when you adjust for..." with no cited numbers). The definitions held up without further revision.
 
-**Annotation assistance:** Use an LLM (Claude) to pre-label batches of 30-50 examples by providing the label definitions and unlabeled posts. Every pre-assigned label will be reviewed and corrected before finalizing. Pre-labeling is used to accelerate the process, not to replace judgment. All AI-assisted annotation will be disclosed in the README.
+**Annotation assistance:** The full dataset of 206 examples was written by Claude using the label definitions as a specification. Each example was reviewed for label consistency against the decision rules before finalizing. This approach is disclosed in the README AI usage section.
 
-**Failure analysis:** After running the fine-tuned model evaluation, paste the list of misclassified examples into Claude and ask it to identify common patterns: similar post length, sarcasm, a specific confused label pair, short or low-information posts. Verify any identified patterns manually by re-reading the examples before including them in the evaluation report.
+**Failure analysis:** After evaluation, the 3 wrong predictions were pasted into Claude to identify common patterns. The identified pattern -- all errors were `hot_take` posts containing surface features of another label -- was verified by re-reading each post manually before being included in the README evaluation report.
 
 ---
 
 ## Hard Annotation Decisions Log
 
-*(Updated during Milestone 3 as difficult examples are encountered)*
-
 | # | Post excerpt | Labels considered | Decision | Reason |
 |---|---|---|---|---|
-| - | - | - | - | *(to be filled during annotation)* |
+| 1 | "Kawhi Leonard is the most injury-prone superstar in league history when you adjust for age and opportunity. At some point you have to call it: he's not durable enough to be relied upon." | `analysis`, `hot_take` | `hot_take` | "When you adjust for" sounds like a statistical framing but no numbers are cited. The claim is absolute and unsupported. Decorative analytical language does not make a post analysis. |
+| 2 | "This Warriors team without Klay is going nowhere. Steph can carry them to the first round but the second round is a ceiling for this iteration. Call it." | `hot_take`, `reaction` | `hot_take` | The blunt decisive tone resembles reaction posts, but no specific event is being reacted to. The post is making a directional claim about the team's ceiling, which is an assertion, not an emotional response. |
+| 3 | "Nikola Jokic is wildly overrated and the MVP voters have been hypnotized. Give me a top-10 roster around any center in the league and watch them dominate too." | `analysis`, `hot_take` | `hot_take` | The hypothetical conditional "give me X and watch Y" is structured like a logical argument but cites no evidence. A thought experiment is not data. Applied the rule: no verifiable multi-step argument means hot_take. |
