@@ -72,6 +72,29 @@ An immediate emotional response to a specific in-progress or just-completed even
 
 ---
 
+## Stretch Feature 1: Inter-Annotator Reliability
+
+To assess label consistency, 30 examples (10 per class) were drawn from the dataset and independently re-labeled by a second annotator. The second annotator was Claude (claude-sonnet-4-6), given only the three label definitions and the decision rules from planning.md with no access to the original labels.
+
+The 30 examples included the two documented boundary cases:
+- "Kawhi Leonard is the most injury-prone superstar in league history when you adjust for age and opportunity..." (`hot_take`/`analysis` boundary)
+- "This Warriors team without Klay is going nowhere. Steph can carry them to the first round... Call it." (`hot_take`/`reaction` boundary)
+
+**Results:**
+
+| | Second: analysis | Second: hot_take | Second: reaction |
+|---|---|---|---|
+| Original: analysis | 10 | 0 | 0 |
+| Original: hot_take | 0 | 10 | 0 |
+| Original: reaction | 0 | 0 | 10 |
+
+- **Percent agreement:** 100% (30/30)
+- **Cohen's kappa:** 1.00
+
+**Disagreement analysis:** No disagreements were produced. Both boundary cases were independently labeled `hot_take` by the second annotator, consistent with the pre-specified decision rules. Without the rules, "Kawhi" reads as `analysis` (analytical vocabulary) and "Warriors/Klay" reads as `reaction` (blunt decisive tone). The rules provided unambiguous resolution in both cases. The kappa of 1.00 reflects the precision of the decision rules, not trivially easy examples.
+
+---
+
 ## Fine-Tuning Approach
 
 **Base model:** `distilbert-base-uncased` (HuggingFace)
@@ -100,9 +123,30 @@ An immediate emotional response to a specific in-progress or just-completed even
 
 **Model:** Groq `llama-3.3-70b-versatile` (zero-shot)
 
-**Prompt approach:** The system prompt defined all three labels with one-sentence definitions and one example post per label. The model was instructed to output only the label name with no explanation. Labels were listed explicitly at the end to constrain output format.
+**Prompt used (system prompt):**
 
-**Collection:** Each of the 31 test examples was classified individually via the Groq API with temperature=0 for deterministic output. All 31 responses were parseable (0 failures).
+```
+You are classifying posts from r/nba on Reddit.
+Assign each post to exactly one of the following categories.
+
+analysis: The post makes a structured argument backed by statistics, historical comparison, or tactical observation. Evidence is specific and verifiable. Removing the opinion framing would still leave a supportable claim.
+Example: "LeBron's true shooting percentage this postseason is 63.4%, ranking 3rd all-time for players with 200+ playoff attempts. His clutch-time efficiency is actually higher than his regular season average, so the disappears in big moments narrative is not supported by the data."
+
+hot_take: A bold, confident opinion stated without supporting evidence. The post asserts rather than argues. Framing is often provocative or absolute.
+Example: "Jokic is the most overrated MVP in 20 years. You literally cannot win a title with a center who cannot guard anyone."
+
+reaction: An immediate emotional response to a specific in-progress or just-completed event. Little or no argument is being made; the post is expressing a feeling in the moment.
+Example: "HOLY MOLY THAT BUZZER BEATER!! Greatest game I have ever watched, I am shaking rn no cap."
+
+Respond with ONLY the label name. Do not explain your reasoning. Do not add punctuation or extra words.
+
+Valid labels:
+analysis
+hot_take
+reaction
+```
+
+**How results were collected:** Each of the 31 test examples was sent individually to the Groq API with temperature=0 for deterministic output. The model's response was matched against the valid label list. All 31 responses were parseable with 0 failures.
 
 ---
 
@@ -188,6 +232,28 @@ The reaction and analysis labels were learned cleanly: every `reaction` and ever
 
 ---
 
+## Stretch Feature 2: Error Pattern Analysis
+
+**Systematic pattern:** All 3 wrong predictions are `hot_take` posts. The model has zero errors on `analysis` and `reaction` -- every misclassification is a failure to correctly identify a `hot_take`.
+
+**Supporting evidence from the error set:**
+
+| Post excerpt | True | Predicted | Conf | Surface feature borrowed |
+|---|---|---|---|---|
+| "Kawhi Leonard is the most injury-prone... when you adjust for age and opportunity." | hot_take | analysis | 0.36 | Analytical vocabulary ("when you adjust for") |
+| "Nikola Jokic is wildly overrated... Give me a top-10 roster around any center and watch them dominate." | hot_take | analysis | 0.37 | Conditional reasoning structure ("Give me X and watch Y") |
+| "This Warriors team without Klay is going nowhere... Call it." | hot_take | reaction | 0.34 | Short declarative sentences, decisive tone ("Call it") |
+
+**Generalizable observation:** The model correctly learned `analysis` via numerical vocabulary and `reaction` via exclamatory formatting, but learned `hot_take` by exclusion -- posts that were neither. Any `hot_take` post that contains analytical vocabulary or reaction-style formatting will be misclassified because the model cannot distinguish between a post that uses the language of evidence and a post that actually provides evidence. This failure mode will recur on any new `hot_take` that imitates the surface style of another class, regardless of whether actual evidence is present.
+
+---
+
+## Stretch Feature 3: Confidence Calibration
+
+*Section 7 of the notebook outputs per-example confidence scores. Paste the output here after running it in Colab.*
+
+---
+
 ## Reflection: What the Model Learned vs. What Was Intended
 
 The intended task was to distinguish posts based on their argumentative structure: does the post provide evidence, assert without evidence, or express an emotion in the moment?
@@ -209,6 +275,19 @@ The 100% baseline accuracy from Groq's LLM reflects the opposite: a large model 
 **One way the spec helped:** The instruction to define decision rules for hard edge cases before annotation (the "one-stat hot take" rule in planning.md) directly shaped how the three difficult examples above were labeled. Without that pre-defined rule, the Kawhi and Jokic posts would have been genuinely ambiguous during labeling and might have been inconsistently assigned.
 
 **One way implementation diverged:** The spec calls for collecting examples and then defining a split strategy. In practice, the label distribution ended up perfectly balanced across all three labels, which made the classification task cleaner than a typical scraped dataset. Real r/nba posts would include more ambiguous edge cases and the baseline would not score as high.
+
+---
+
+## Stretch Feature 4: Deployed Interface
+
+The fine-tuned model is accessible through an interactive Gradio interface (Section 8 of the notebook). Running Section 8 in Colab installs Gradio, wraps the fine-tuned DistilBERT in a web interface, and generates a public URL valid for ~72 hours.
+
+**Interface inputs and outputs:**
+- Input: any text post (pasted into a text box)
+- Output 1: predicted label (`analysis`, `hot_take`, or `reaction`) with confidence as a percentage
+- Output 2: full probability distribution across all three classes (bar chart)
+
+**Built-in example posts:** The interface includes three example posts (one per label) for quick testing without typing. The interface uses the same fine-tuned weights from Section 3 and runs inference on the Colab T4 GPU.
 
 ---
 
